@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String
+  email         String        @unique
+  emailVerified Boolean       @default(false)
+  password      String
+  image         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  role          String?       @default("Student")
+  status        String?       @default("Unbanned")
+  tutorProfile  TutorProfile?
+  reviews       Reviews[]
+  bookings      Booking[]
+
+  @@map("user")
+}
+
+enum Role {
+  Student
+  Tutor
+  Admin
+}
+
+enum TutorStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model TutorProfile {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  price     String
+  subject   String
+
+
+  reviews           Reviews[]
+  availabilitySlots AvailabilitySlot[]
+  bookings          Booking[]
+
+  isFeatured Boolean     @default(false)
+  status     TutorStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id   String @id @default(cuid())
+  name String @unique
+
+  tutors   TutorProfile[]
+  bookings Booking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Reviews {
+  id String @id @default(cuid())
+
+  tutorId String
+  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  rating  String 
+  comment String?
+
+  createdAt DateTime @default(now())
+}
+
+model AvailabilitySlot {
+  id String @id @default(cuid())
+
+  tutorId String
+  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  dayOfWeek String
+
+  isAvailable Boolean @default(true)
+  isBooked    Boolean @default(false)
+
+  booking     Booking?   
+
+  createdAt DateTime @default(now())
+}
+
+
+enum SessionStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+model Booking {
+  id String @id @default(cuid())
+
+  tutorId String
+  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  studentId String?
+  student   User? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  availabilitySlotId String?  @unique
+  availabilitySlot   AvailabilitySlot? @relation(fields: [availabilitySlotId], references: [id])
+
+  startTime String
+  endTime   String
+
+  status    SessionStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
