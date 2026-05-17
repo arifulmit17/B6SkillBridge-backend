@@ -13,7 +13,7 @@ export const adminMiddleware = async (
           
         req.user = decoded;
   console.log("user:", req.user);
-  if (req.user?.role !== "ADMIN") {
+  if (req.user?.role !== "admin") {
     return res.status(403).json({
       success: false,
       message: "Forbidden: Admin only",

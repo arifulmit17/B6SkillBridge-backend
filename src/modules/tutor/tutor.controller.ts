@@ -5,6 +5,7 @@ import { tutorService } from './tutor.service';
 const createTutor = async (req:Request, res:Response) => {
     try{
       const result = await tutorService.createTutor(req.body);
+      console.log("Result:", result);
       res.status(201).json(result);
     }catch(e){
         res.status(400).json({error: "Tutor creation failed",details:e});

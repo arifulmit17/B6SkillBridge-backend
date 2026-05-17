@@ -7,8 +7,10 @@ import { teachingSessionRouter } from './modules/teachingsession/teachingsession
 import { userRouter } from './modules/User/user.router';
 import { availabilitySlot } from './modules/availability/availability.route';
 import { authRouter } from './modules/auth/auth.router';
+import cookieParser from 'cookie-parser';
 
 const app=express();
+app.use(cookieParser())
 
 const allowedOrigins = [
   process.env.APP_URL ,

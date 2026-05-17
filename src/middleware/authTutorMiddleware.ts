@@ -30,8 +30,9 @@ export const authTutorMiddleware = async (
     // attach user to request
     req.user = decoded;
 
+
     // role check
-    if (decoded.role !== "TUTOR") {
+    if (decoded.role !== "tutor") {
       return res.status(403).json({
         success: false,
         message: "Access denied. Tutors only.",

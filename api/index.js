@@ -1,9 +1,9 @@
 // src/app.ts
-import express6 from "express";
+import express7 from "express";
 import cors from "cors";
 
-// src/lib/auth.ts
-// BetterAuth has been removed
+// src/modules/tutor/tutor.router.ts
+import express from "express";
 
 // src/lib/prisma.ts
 import "dotenv/config";
@@ -20,14 +20,14 @@ var config = {
   "clientVersion": "7.3.0",
   "engineVersion": "9d6ad21cbbceab97458517b147a6a09ff43aa735",
   "activeProvider": "postgresql",
-  "inlineSchema": 'generator client {\n  provider = "prisma-client"\n  output   = "../src/generated/prisma"\n}\n\ndatasource db {\n  provider = "postgresql"\n}\n\nmodel User {\n  id            String        @id\n  name          String\n  email         String        @unique\n  emailVerified Boolean       @default(false)\n  image         String?\n  createdAt     DateTime      @default(now())\n  updatedAt     DateTime      @updatedAt\n  role          String?       @default("Student")\n  status        String?       @default("Unbanned")\n  tutorProfile  TutorProfile?\n  reviews       Reviews[]\n  accounts      Account[]\n  sessions      Session[]\n  bookings      Booking[]\n\n  @@map("user")\n}\n\nmodel Session {\n  id        String   @id\n  expiresAt DateTime\n  token     String   @unique\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n  ipAddress String?\n  userAgent String?\n  userId    String\n  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  @@index([userId])\n  @@map("session")\n}\n\nmodel Account {\n  id                    String    @id\n  accountId             String\n  providerId            String\n  userId                String\n  accessToken           String?\n  refreshToken          String?\n  idToken               String?\n  accessTokenExpiresAt  DateTime?\n  refreshTokenExpiresAt DateTime?\n  scope                 String?\n  password              String?\n  createdAt             DateTime  @default(now())\n  updatedAt             DateTime  @updatedAt\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  @@index([userId])\n  @@map("account")\n}\n\nmodel Verification {\n  id         String   @id\n  identifier String\n  value      String\n  expiresAt  DateTime\n  createdAt  DateTime @default(now())\n  updatedAt  DateTime @updatedAt\n\n  @@index([identifier])\n  @@map("verification")\n}\n\nenum Role {\n  Student\n  Tutor\n  Admin\n}\n\nenum TutorStatus {\n  ACTIVE\n  INACTIVE\n}\n\nmodel TutorProfile {\n  id String @id @default(cuid())\n\n  userId String @unique\n  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  categoryId String\n  category   Category @relation(fields: [categoryId], references: [id])\n\n  price   String\n  subject String\n\n  reviews           Reviews[]\n  availabilitySlots AvailabilitySlot[]\n  bookings          Booking[]\n\n  isFeatured Boolean     @default(false)\n  status     TutorStatus @default(ACTIVE)\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel Category {\n  id   String @id @default(cuid())\n  name String @unique\n\n  tutors   TutorProfile[]\n  bookings Booking[]\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel Reviews {\n  id String @id @default(cuid())\n\n  tutorId String\n  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)\n\n  userId String\n  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  rating  String\n  comment String?\n\n  createdAt DateTime @default(now())\n}\n\nmodel AvailabilitySlot {\n  id String @id @default(cuid())\n\n  tutorId String\n  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)\n\n  dayOfWeek String\n\n  isAvailable Boolean @default(true)\n  isBooked    Boolean @default(false)\n\n  booking Booking?\n\n  createdAt DateTime @default(now())\n}\n\nenum SessionStatus {\n  PENDING\n  COMPLETED\n  CANCELLED\n}\n\nmodel Booking {\n  id String @id @default(cuid())\n\n  tutorId String\n  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)\n\n  studentId String?\n  student   User?   @relation(fields: [studentId], references: [id], onDelete: Cascade)\n\n  categoryId String\n  category   Category @relation(fields: [categoryId], references: [id])\n\n  availabilitySlotId String?           @unique\n  availabilitySlot   AvailabilitySlot? @relation(fields: [availabilitySlotId], references: [id])\n\n  startTime String\n  endTime   String\n\n  status SessionStatus @default(PENDING)\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n',
+  "inlineSchema": 'generator client {\n  provider = "prisma-client"\n  output   = "../src/generated/prisma"\n}\n\ndatasource db {\n  provider = "postgresql"\n}\n\nmodel User {\n  id            String        @id @default(cuid())\n  name          String\n  email         String        @unique\n  emailVerified Boolean       @default(false)\n  password      String\n  image         String?\n  createdAt     DateTime      @default(now())\n  updatedAt     DateTime      @updatedAt\n  role          String?       @default("Student")\n  status        String?       @default("Unbanned")\n  tutorProfile  TutorProfile?\n  reviews       Reviews[]\n  bookings      Booking[]\n\n  @@map("user")\n}\n\nenum Role {\n  Student\n  Tutor\n  Admin\n}\n\nenum TutorStatus {\n  ACTIVE\n  INACTIVE\n}\n\nmodel TutorProfile {\n  id String @id @default(cuid())\n\n  userId String @unique\n  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  categoryId String\n  category   Category @relation(fields: [categoryId], references: [id])\n\n  price   String\n  subject String\n\n  reviews           Reviews[]\n  availabilitySlots AvailabilitySlot[]\n  bookings          Booking[]\n\n  isFeatured Boolean     @default(false)\n  status     TutorStatus @default(ACTIVE)\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel Category {\n  id   String @id @default(cuid())\n  name String @unique\n\n  tutors   TutorProfile[]\n  bookings Booking[]\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel Reviews {\n  id String @id @default(cuid())\n\n  tutorId String\n  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)\n\n  userId String\n  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  rating  String\n  comment String?\n\n  createdAt DateTime @default(now())\n}\n\nmodel AvailabilitySlot {\n  id String @id @default(cuid())\n\n  tutorId String\n  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)\n\n  dayOfWeek String\n\n  isAvailable Boolean @default(true)\n  isBooked    Boolean @default(false)\n\n  booking Booking?\n\n  createdAt DateTime @default(now())\n}\n\nenum SessionStatus {\n  PENDING\n  COMPLETED\n  CANCELLED\n}\n\nmodel Booking {\n  id String @id @default(cuid())\n\n  tutorId String\n  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)\n\n  studentId String?\n  student   User?   @relation(fields: [studentId], references: [id], onDelete: Cascade)\n\n  categoryId String\n  category   Category @relation(fields: [categoryId], references: [id])\n\n  availabilitySlotId String?           @unique\n  availabilitySlot   AvailabilitySlot? @relation(fields: [availabilitySlotId], references: [id])\n\n  startTime String\n  endTime   String\n\n  status SessionStatus @default(PENDING)\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n',
   "runtimeDataModel": {
     "models": {},
     "enums": {},
     "types": {}
   }
 };
-config.runtimeDataModel = JSON.parse('{"models":{"User":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"email","kind":"scalar","type":"String"},{"name":"emailVerified","kind":"scalar","type":"Boolean"},{"name":"image","kind":"scalar","type":"String"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"},{"name":"role","kind":"scalar","type":"String"},{"name":"status","kind":"scalar","type":"String"},{"name":"tutorProfile","kind":"object","type":"TutorProfile","relationName":"TutorProfileToUser"},{"name":"reviews","kind":"object","type":"Reviews","relationName":"ReviewsToUser"},{"name":"accounts","kind":"object","type":"Account","relationName":"AccountToUser"},{"name":"sessions","kind":"object","type":"Session","relationName":"SessionToUser"},{"name":"bookings","kind":"object","type":"Booking","relationName":"BookingToUser"}],"dbName":"user"},"Session":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"expiresAt","kind":"scalar","type":"DateTime"},{"name":"token","kind":"scalar","type":"String"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"},{"name":"ipAddress","kind":"scalar","type":"String"},{"name":"userAgent","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"user","kind":"object","type":"User","relationName":"SessionToUser"}],"dbName":"session"},"Account":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"accountId","kind":"scalar","type":"String"},{"name":"providerId","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"accessToken","kind":"scalar","type":"String"},{"name":"refreshToken","kind":"scalar","type":"String"},{"name":"idToken","kind":"scalar","type":"String"},{"name":"accessTokenExpiresAt","kind":"scalar","type":"DateTime"},{"name":"refreshTokenExpiresAt","kind":"scalar","type":"DateTime"},{"name":"scope","kind":"scalar","type":"String"},{"name":"password","kind":"scalar","type":"String"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"},{"name":"user","kind":"object","type":"User","relationName":"AccountToUser"}],"dbName":"account"},"Verification":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"identifier","kind":"scalar","type":"String"},{"name":"value","kind":"scalar","type":"String"},{"name":"expiresAt","kind":"scalar","type":"DateTime"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"verification"},"TutorProfile":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"user","kind":"object","type":"User","relationName":"TutorProfileToUser"},{"name":"categoryId","kind":"scalar","type":"String"},{"name":"category","kind":"object","type":"Category","relationName":"CategoryToTutorProfile"},{"name":"price","kind":"scalar","type":"String"},{"name":"subject","kind":"scalar","type":"String"},{"name":"reviews","kind":"object","type":"Reviews","relationName":"ReviewsToTutorProfile"},{"name":"availabilitySlots","kind":"object","type":"AvailabilitySlot","relationName":"AvailabilitySlotToTutorProfile"},{"name":"bookings","kind":"object","type":"Booking","relationName":"BookingToTutorProfile"},{"name":"isFeatured","kind":"scalar","type":"Boolean"},{"name":"status","kind":"enum","type":"TutorStatus"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":null},"Category":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"tutors","kind":"object","type":"TutorProfile","relationName":"CategoryToTutorProfile"},{"name":"bookings","kind":"object","type":"Booking","relationName":"BookingToCategory"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":null},"Reviews":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"tutorId","kind":"scalar","type":"String"},{"name":"tutor","kind":"object","type":"TutorProfile","relationName":"ReviewsToTutorProfile"},{"name":"userId","kind":"scalar","type":"String"},{"name":"user","kind":"object","type":"User","relationName":"ReviewsToUser"},{"name":"rating","kind":"scalar","type":"String"},{"name":"comment","kind":"scalar","type":"String"},{"name":"createdAt","kind":"scalar","type":"DateTime"}],"dbName":null},"AvailabilitySlot":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"tutorId","kind":"scalar","type":"String"},{"name":"tutor","kind":"object","type":"TutorProfile","relationName":"AvailabilitySlotToTutorProfile"},{"name":"dayOfWeek","kind":"scalar","type":"String"},{"name":"isAvailable","kind":"scalar","type":"Boolean"},{"name":"isBooked","kind":"scalar","type":"Boolean"},{"name":"booking","kind":"object","type":"Booking","relationName":"AvailabilitySlotToBooking"},{"name":"createdAt","kind":"scalar","type":"DateTime"}],"dbName":null},"Booking":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"tutorId","kind":"scalar","type":"String"},{"name":"tutor","kind":"object","type":"TutorProfile","relationName":"BookingToTutorProfile"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"student","kind":"object","type":"User","relationName":"BookingToUser"},{"name":"categoryId","kind":"scalar","type":"String"},{"name":"category","kind":"object","type":"Category","relationName":"BookingToCategory"},{"name":"availabilitySlotId","kind":"scalar","type":"String"},{"name":"availabilitySlot","kind":"object","type":"AvailabilitySlot","relationName":"AvailabilitySlotToBooking"},{"name":"startTime","kind":"scalar","type":"String"},{"name":"endTime","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"SessionStatus"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":null}},"enums":{},"types":{}}');
+config.runtimeDataModel = JSON.parse('{"models":{"User":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"email","kind":"scalar","type":"String"},{"name":"emailVerified","kind":"scalar","type":"Boolean"},{"name":"password","kind":"scalar","type":"String"},{"name":"image","kind":"scalar","type":"String"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"},{"name":"role","kind":"scalar","type":"String"},{"name":"status","kind":"scalar","type":"String"},{"name":"tutorProfile","kind":"object","type":"TutorProfile","relationName":"TutorProfileToUser"},{"name":"reviews","kind":"object","type":"Reviews","relationName":"ReviewsToUser"},{"name":"bookings","kind":"object","type":"Booking","relationName":"BookingToUser"}],"dbName":"user"},"TutorProfile":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"user","kind":"object","type":"User","relationName":"TutorProfileToUser"},{"name":"categoryId","kind":"scalar","type":"String"},{"name":"category","kind":"object","type":"Category","relationName":"CategoryToTutorProfile"},{"name":"price","kind":"scalar","type":"String"},{"name":"subject","kind":"scalar","type":"String"},{"name":"reviews","kind":"object","type":"Reviews","relationName":"ReviewsToTutorProfile"},{"name":"availabilitySlots","kind":"object","type":"AvailabilitySlot","relationName":"AvailabilitySlotToTutorProfile"},{"name":"bookings","kind":"object","type":"Booking","relationName":"BookingToTutorProfile"},{"name":"isFeatured","kind":"scalar","type":"Boolean"},{"name":"status","kind":"enum","type":"TutorStatus"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":null},"Category":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"tutors","kind":"object","type":"TutorProfile","relationName":"CategoryToTutorProfile"},{"name":"bookings","kind":"object","type":"Booking","relationName":"BookingToCategory"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":null},"Reviews":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"tutorId","kind":"scalar","type":"String"},{"name":"tutor","kind":"object","type":"TutorProfile","relationName":"ReviewsToTutorProfile"},{"name":"userId","kind":"scalar","type":"String"},{"name":"user","kind":"object","type":"User","relationName":"ReviewsToUser"},{"name":"rating","kind":"scalar","type":"String"},{"name":"comment","kind":"scalar","type":"String"},{"name":"createdAt","kind":"scalar","type":"DateTime"}],"dbName":null},"AvailabilitySlot":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"tutorId","kind":"scalar","type":"String"},{"name":"tutor","kind":"object","type":"TutorProfile","relationName":"AvailabilitySlotToTutorProfile"},{"name":"dayOfWeek","kind":"scalar","type":"String"},{"name":"isAvailable","kind":"scalar","type":"Boolean"},{"name":"isBooked","kind":"scalar","type":"Boolean"},{"name":"booking","kind":"object","type":"Booking","relationName":"AvailabilitySlotToBooking"},{"name":"createdAt","kind":"scalar","type":"DateTime"}],"dbName":null},"Booking":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"tutorId","kind":"scalar","type":"String"},{"name":"tutor","kind":"object","type":"TutorProfile","relationName":"BookingToTutorProfile"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"student","kind":"object","type":"User","relationName":"BookingToUser"},{"name":"categoryId","kind":"scalar","type":"String"},{"name":"category","kind":"object","type":"Category","relationName":"BookingToCategory"},{"name":"availabilitySlotId","kind":"scalar","type":"String"},{"name":"availabilitySlot","kind":"object","type":"AvailabilitySlot","relationName":"AvailabilitySlotToBooking"},{"name":"startTime","kind":"scalar","type":"String"},{"name":"endTime","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"SessionStatus"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":null}},"enums":{},"types":{}}');
 async function decodeBase64AsWasm(wasmBase64) {
   const { Buffer } = await import("buffer");
   const wasmArray = Buffer.from(wasmBase64, "base64");
@@ -69,13 +69,6 @@ var PrismaClient = getPrismaClientClass();
 var connectionString = `${process.env.DATABASE_URL}`;
 var adapter = new PrismaPg({ connectionString });
 var prisma = new PrismaClient({ adapter });
-
-// src/lib/auth.ts
-// BetterAuth has been removed - replace with your custom authentication implementation
-var auth = null;
-
-// src/modules/tutor/tutor.router.ts
-import express from "express";
 
 // src/modules/tutor/tutor.service.ts
 var createTutor = async (data) => {
@@ -279,46 +272,48 @@ var updateTutorById2 = async (req, res) => {
 };
 var tutorController = { createTutor: createTutor2, getAllTutors: getAllTutors2, getTutorById: getTutorById2, getTutorByUserId: getTutorByUserId2, updateTutorById: updateTutorById2 };
 
-// src/middleware/auth.ts
-var auth2 = (...roles) => {
-  return async (req, res, next) => {
-    try {
-      const session = await auth.api.getSession({
-        headers: req.headers
+// src/middleware/authTutorMiddleware.ts
+import jwt from "jsonwebtoken";
+var authTutorMiddleware = async (req, res, next) => {
+  try {
+    console.log("Cookies:", req.cookies);
+    const token = req.cookies?.token;
+    console.log("Token:", token);
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
       });
-      if (!session) {
-        return res.status(401).json({
-          success: false,
-          message: "You are not authorized!"
-        });
-      }
-      req.user = {
-        id: session.user.id,
-        email: session.user.email,
-        name: session.user.name,
-        role: session.user.role
-      };
-      if (roles.length && !roles.includes(req.user.role)) {
-        return res.status(403).json({
-          success: false,
-          message: "Forbidden! You don't have permission to access this resources!"
-        });
-      }
-      next();
-    } catch (err) {
-      next(err);
     }
-  };
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+    console.log("Decoded User:", decoded);
+    req.user = decoded;
+    if (decoded.role !== "tutor") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Tutors only."
+      });
+    }
+    next();
+  } catch (error) {
+    console.log(error);
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized"
+    });
+  }
 };
-var auth_default = auth2;
 
 // src/modules/tutor/tutor.router.ts
 var router = express.Router();
 router.get("/user", tutorController.getTutorByUserId);
 router.get("/", tutorController.getAllTutors);
 router.get("/:id", tutorController.getTutorById);
-router.patch("/:id", auth_default("tutor" /* TUTOR */, "admin" /* ADMIN */), tutorController.updateTutorById);
-router.post("/", auth_default("tutor" /* TUTOR */), tutorController.createTutor);
+router.patch("/:id", authTutorMiddleware, tutorController.updateTutorById);
+router.post("/", authTutorMiddleware, tutorController.createTutor);
 var tutorRouter = router;
 
 // src/modules/category/category.router.ts
@@ -433,13 +428,30 @@ var deleteCategoryById2 = async (req, res) => {
 };
 var categoryController = { createCategory: createCategory2, getAllCategories: getAllCategories2, getCategoryById: getCategoryById2, updateCategoryById: updateCategoryById2, deleteCategoryById: deleteCategoryById2 };
 
+// src/middleware/adminMiddleware.ts
+import jwt2 from "jsonwebtoken";
+var adminMiddleware = async (req, res, next) => {
+  console.log("Cookies:", req.cookies);
+  const token = await req.cookies?.token;
+  const decoded = jwt2.verify(token, process.env.JWT_SECRET);
+  req.user = decoded;
+  console.log("user:", req.user);
+  if (req.user?.role !== "admin") {
+    return res.status(403).json({
+      success: false,
+      message: "Forbidden: Admin only"
+    });
+  }
+  next();
+};
+
 // src/modules/category/category.router.ts
 var router2 = express2.Router();
 router2.get("/", categoryController.getAllCategories);
 router2.get("/:categoryId", categoryController.getCategoryById);
-router2.post("/", auth_default("admin" /* ADMIN */), categoryController.createCategory);
-router2.patch("/:categoryId", auth_default("admin" /* ADMIN */), categoryController.updateCategoryById);
-router2.delete("/:categoryId", auth_default("admin" /* ADMIN */), categoryController.deleteCategoryById);
+router2.post("/", adminMiddleware, categoryController.createCategory);
+router2.patch("/:categoryId", adminMiddleware, categoryController.updateCategoryById);
+router2.delete("/:categoryId", adminMiddleware, categoryController.deleteCategoryById);
 var categoryRouter = router2;
 
 // src/modules/review/review.router.ts
@@ -545,13 +557,36 @@ var deleteReviewById2 = async (req, res) => {
 };
 var reviewController = { createReview: createReview2, getReviewsByTutorId: getReviewsByTutorId2, getAllReviews: getAllReviews2, updateReviewById: updateReviewById2, deleteReviewById: deleteReviewById2 };
 
+// src/middleware/authMiddleware.ts
+import jwt3 from "jsonwebtoken";
+var authMiddleware = async (req, res, next) => {
+  try {
+    console.log("Cookies:", req.cookies);
+    const token = await req.cookies?.token;
+    console.log("token:", token);
+    if (!token) {
+      throw new Error("Unauthorized");
+    }
+    const decoded = jwt3.verify(token, process.env.JWT_SECRET);
+    console.log("decoded:", decoded);
+    req.user = decoded;
+    console.log("user:", req.user);
+    next();
+  } catch (error) {
+    res.status(401).json({
+      success: false,
+      message: "Unauthorized"
+    });
+  }
+};
+
 // src/modules/review/review.router.ts
 var router3 = express3.Router();
 router3.get("/", reviewController.getAllReviews);
 router3.get("/tutor", reviewController.getReviewsByTutorId);
-router3.post("/", auth_default("student" /* USER */, "admin" /* ADMIN */), reviewController.createReview);
-router3.patch("/:reviewId", auth_default("student" /* USER */, "admin" /* ADMIN */), reviewController.updateReviewById);
-router3.delete("/:reviewId", auth_default("student" /* USER */, "admin" /* ADMIN */), reviewController.deleteReviewById);
+router3.post("/", authMiddleware, authTutorMiddleware, reviewController.createReview);
+router3.patch("/:reviewId", authMiddleware, authTutorMiddleware, reviewController.updateReviewById);
+router3.delete("/:reviewId", authMiddleware, authTutorMiddleware, reviewController.deleteReviewById);
 var reviewRouter = router3;
 
 // src/modules/teachingsession/teachingsession.router.ts
@@ -639,60 +674,176 @@ var teachingSessionController = { createTeachingSession: createTeachingSession2,
 // src/modules/teachingsession/teachingsession.router.ts
 var router4 = express4.Router();
 router4.get("/", teachingSessionController.getAllTeachingSessions);
-router4.patch("/:sessionId", auth_default("tutor" /* TUTOR */, "admin" /* ADMIN */, "student" /* USER */), teachingSessionController.updateTeachingSessionById);
-router4.post("/", auth_default("tutor" /* TUTOR */, "admin" /* ADMIN */), teachingSessionController.createTeachingSession);
-router4.delete("/:sessionId", auth_default("tutor" /* TUTOR */, "admin" /* ADMIN */), teachingSessionController.deleteTeachingSessionById);
+router4.patch("/:sessionId", authMiddleware, authTutorMiddleware, adminMiddleware, teachingSessionController.updateTeachingSessionById);
+router4.post("/", authMiddleware, authTutorMiddleware, teachingSessionController.createTeachingSession);
+router4.delete("/:sessionId", authMiddleware, authTutorMiddleware, adminMiddleware, teachingSessionController.deleteTeachingSessionById);
 var teachingSessionRouter = router4;
 
 // src/modules/User/user.router.ts
 import express5 from "express";
 
 // src/modules/User/user.service.ts
-var getAllUser = async () => {
-  const result = await prisma.user.findMany();
-  return result;
-};
-var updateUserById = async (userId, data) => {
-  console.log(data);
-  const result = await prisma.user.update({
-    where: {
-      id: userId
-    },
-    data
+import bcrypt from "bcryptjs";
+var getAllUsers = async () => {
+  const users = await prisma.user.findMany({
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true
+    }
   });
-  return result;
+  return users;
 };
-var userService = { getAllUser, updateUserById };
+var getUserById = async (id) => {
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      isActive: true,
+      createdAt: true
+    }
+  });
+  if (!user) {
+    throw new Error("User not found");
+  }
+  return user;
+};
+var updateUser = async (id, payload) => {
+  if (payload.password) {
+    payload.password = await bcrypt.hash(payload.password, 10);
+  }
+  const user = await prisma.user.update({
+    where: { id },
+    data: payload
+  });
+  return user;
+};
+var deleteUser = async (id) => {
+  const user = await prisma.user.delete({
+    where: { id }
+  });
+  return user;
+};
+var userService = {
+  getAllUsers,
+  getUserById,
+  updateUser,
+  deleteUser
+};
 
 // src/modules/User/user.controller.ts
-var getAllUsers = async (req, res) => {
+var getAllUsers2 = async (req, res) => {
   try {
-    const result = await userService.getAllUser();
-    res.status(200).json(result);
-  } catch (e) {
-    res.status(400).json({ error: "Review fetching failed", details: e });
+    const result = await userService.getAllUsers();
+    res.status(200).json({
+      success: true,
+      message: "Users retrieved successfully",
+      data: result
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: "Failed to get users",
+      error: error.message
+    });
   }
 };
-var updateUserById2 = async (req, res) => {
+var getUserById2 = async (req, res) => {
   try {
-    const { userId } = req.params;
-    console.log(userId);
-    const result = await userService.updateUserById(userId, req.body);
-    res.status(200).json(result);
-  } catch (e) {
-    res.status(400).json({ error: "Tutor update failed", details: e });
+    const result = await userService.getUserById(req.params.id);
+    res.status(200).json({
+      success: true,
+      message: "User retrieved successfully",
+      data: result
+    });
+  } catch (error) {
+    res.status(404).json({
+      success: false,
+      message: error.message
+    });
   }
 };
-var userController = { getAllUsers, updateUserById: updateUserById2 };
+var updateUser2 = async (req, res) => {
+  try {
+    const result = await userService.updateUser(
+      req.params.id,
+      req.body
+    );
+    res.status(200).json({
+      success: true,
+      message: "User updated successfully",
+      data: result
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: "User update failed",
+      error: error.message
+    });
+  }
+};
+var deleteUser2 = async (req, res) => {
+  try {
+    const result = await userService.deleteUser(req.params.id);
+    res.status(200).json({
+      success: true,
+      message: "User deleted successfully",
+      data: result
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: "User deletion failed",
+      error: error.message
+    });
+  }
+};
+var updateUserStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID"
+      });
+    }
+    const parsedIsActive = typeof isActive === "boolean" ? isActive : isActive === "true";
+    console.log("parsedIsActive:", parsedIsActive);
+    const user = await prisma.user.update({
+      where: { id },
+      data: { isActive: parsedIsActive }
+    });
+    console.log("user status", user);
+    return res.json({
+      success: true,
+      data: user
+    });
+  } catch (error) {
+    console.error("Update user status error:", error);
+    return res.status(400).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
 
 // src/modules/User/user.router.ts
 var router5 = express5.Router();
-router5.get("/", userController.getAllUsers);
-router5.patch("/:userId", userController.updateUserById);
+router5.get("/:id", getUserById2);
+router5.get("/", getAllUsers2);
+router5.patch("/:id", updateUser2);
+router5.delete("/:id", deleteUser2);
+router5.patch("/:id/status", updateUserStatus);
 var userRouter = router5;
 
 // src/modules/availability/availability.route.ts
-import { Router as Router2 } from "express";
+import { Router } from "express";
 
 // src/modules/availability/availability.service.ts
 var createAvailabilitySlot = async (data) => {
@@ -824,16 +975,157 @@ var deleteAvailabilitySlotById2 = async (req, res) => {
 };
 
 // src/modules/availability/availability.route.ts
-var router6 = Router2();
-router6.post("/", auth_default("tutor" /* TUTOR */), createAvailabilitySlot2);
+var router6 = Router();
+router6.post("/", authTutorMiddleware, createAvailabilitySlot2);
 router6.get("/", getAllAvailabilitySlots2);
-router6.get("/tutor/:tutorId", auth_default("tutor" /* TUTOR */), getAvailabilitySlotsByTutorId2);
-router6.patch("/:slotId", auth_default("tutor" /* TUTOR */, "student" /* USER */), updateAvailabilitySlotById2);
-router6.delete("/:slotId", auth_default("tutor" /* TUTOR */), deleteAvailabilitySlotById2);
+router6.get("/tutor/:tutorId", authTutorMiddleware, getAvailabilitySlotsByTutorId2);
+router6.patch("/:slotId", authTutorMiddleware, updateAvailabilitySlotById2);
+router6.delete("/:slotId", authTutorMiddleware, deleteAvailabilitySlotById2);
 var availabilitySlot = router6;
 
+// src/modules/auth/auth.router.ts
+import express6 from "express";
+
+// src/modules/auth/auth.service.ts
+import bcrypt2 from "bcryptjs";
+import jwt4 from "jsonwebtoken";
+var secret = "ssdfsfsdfsdfsfsfsdfgswrwer";
+var createUserAuth = async (payload) => {
+  const { password, email, name, role } = payload;
+  const existingUser = await prisma.user.findUnique({
+    where: { email }
+  });
+  if (existingUser) {
+    throw new Error("User already exists");
+  }
+  const hashedPass = await bcrypt2.hash(password, 8);
+  const user = await prisma.user.create({
+    data: {
+      name,
+      email,
+      password: hashedPass,
+      role
+    }
+  });
+  const token = jwt4.sign(
+    {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role
+    },
+    secret,
+    { expiresIn: "7d" }
+  );
+  return {
+    token,
+    user
+  };
+};
+var loginUserAuth = async (payload) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      email: payload.email
+    }
+  });
+  if (!user) {
+    throw new Error("User not found");
+  }
+  const verifypass = await bcrypt2.compare(payload.password, user.password);
+  if (!verifypass) {
+    throw new Error("Invalid credential");
+  }
+  const userData = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role
+  };
+  const token = jwt4.sign(userData, secret, { expiresIn: "7d" });
+  return {
+    token,
+    user
+  };
+};
+var AuthService = {
+  // Add service methods here
+  createUserAuth,
+  loginUserAuth
+};
+
+// src/modules/auth/auth.controller.ts
+var registerUser = async (req, res) => {
+  try {
+    const result = await AuthService.createUserAuth(req.body);
+    res.status(201).json({
+      success: true,
+      message: "User registered successfully",
+      token: result.token,
+      data: result.user
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: "User registration failed",
+      error: error.message
+    });
+  }
+};
+var loginUser = async (req, res) => {
+  try {
+    const result = await AuthService.loginUserAuth(req.body);
+    const { password, ...userWithoutPassword } = result.user;
+    res.cookie("token", result.token, {
+      httpOnly: true,
+      sameSite: "none",
+      // 🔥 change this
+      secure: true,
+      maxAge: 7 * 24 * 60 * 60 * 1e3
+    });
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      token: result.token,
+      data: userWithoutPassword
+    });
+  } catch (error) {
+    res.status(401).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+var getMe = async (req, res) => {
+  try {
+    const user = req.user;
+    res.status(200).json({
+      success: true,
+      data: user
+    });
+  } catch (error) {
+    res.status(401).json({
+      success: false,
+      message: "Unauthorized"
+    });
+  }
+};
+var AuthController = {
+  registerUser,
+  loginUser,
+  getMe
+};
+
+// src/modules/auth/auth.router.ts
+var router7 = express6.Router();
+router7.post("/register", AuthController.registerUser);
+router7.post("/login", AuthController.loginUser);
+router7.get("/me", authMiddleware, AuthController.getMe);
+var authRouter = router7;
+
 // src/app.ts
-var app = express6();
+import cookieParser from "cookie-parser";
+var app = express7();
+app.use(cookieParser());
 var allowedOrigins = [
   process.env.APP_URL,
   process.env.PROD_APP_URL
@@ -856,8 +1148,8 @@ app.use(
     exposedHeaders: ["Set-Cookie"]
   })
 );
-app.use(express6.json());
-app.all("/api/auth/{*any}", toNodeHandler(auth));
+app.use(express7.json());
+app.use("/api/auth", authRouter);
 app.use("/api/tutors", tutorRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/reviews", reviewRouter);

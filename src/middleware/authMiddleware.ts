@@ -17,7 +17,8 @@ export const  authMiddleware = async (
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as any;
-      
+    console.log("decoded:", decoded);
+
     req.user = decoded;
     console.log("user:", req.user);
 

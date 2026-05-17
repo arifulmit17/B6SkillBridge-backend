@@ -6,7 +6,7 @@ async function seedAdmin() {
         
         const adminData = {
             name: "Jamal",
-            email: "jamal@example.com",
+            email: "jamal@gmail.com",
             role: "admin",
             password: "admin1234"
         }
@@ -22,12 +22,12 @@ async function seedAdmin() {
             throw new Error("User already exists!!");
         }
 
-        const signUpAdmin = await fetch("http://localhost:3000/api/auth/sign-up/email", {
+        const signUpAdmin = await fetch("http://localhost:3000/api/auth/register", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 // origin:"http://localhost:4000"
-                origin:"https://skillbridge-frontend-bay.vercel.app/"
+                // origin:"https://skillbridge-frontend-bay.vercel.app/"
             },
             body: JSON.stringify(adminData)
         })
